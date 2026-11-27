@@ -23,7 +23,7 @@ export class AuthService {
     }
 
     // Nội dung nhét vào token: id và role của user trong DB
-    const payload = { sub: user.id, role: user.role };
+    const payload = { sub: user.id, role: user.role, tenantId: user.tenantId };
     return { accessToken: await this.jwtService.signAsync(payload) };
   }
 }

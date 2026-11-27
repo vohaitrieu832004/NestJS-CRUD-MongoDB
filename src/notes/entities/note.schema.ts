@@ -12,8 +12,10 @@ export class Note extends Document {
 
   @Prop({ type: String, required: true, trim: true, maxlength: 2000 })
   content: string;
+
+  @Prop({ type: String, required: true })
+  tenantId!: string;
 }
 
 export const NoteSchema = SchemaFactory.createForClass(Note);
-// Lọc theo candidateId, rồi sort createdAt giảm, _id giảm
-NoteSchema.index({ candidateId: 1, createdAt: -1, _id: -1 });
+NoteSchema.index({ tenantId: 1, candidateId: 1, createdAt: -1, _id: -1 });

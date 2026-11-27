@@ -9,10 +9,11 @@ export class UsersService implements OnModuleInit {
   constructor(@InjectModel(User.name) private userModel: Model<User>) {}
 
   async onModuleInit() {
-    const seeds: { username: string; password: string; role: Role }[] = [
-      { username: 'recruiter1', password: 'Recruiter@123', role: 'recruiter' },
-      { username: 'viewer1', password: 'Viewer@123', role: 'viewer' },
-    ];
+    const seeds: { username: string; password: string; role: Role; tenantId: string }[] = [
+    { username: 'recruiter1', password: 'Recruiter@123', role: 'recruiter', tenantId: 'A' },
+    { username: 'viewer1', password: 'Viewer@123', role: 'viewer', tenantId: 'A' },
+    { username: 'recruiter2', password: 'Recruiter@123', role: 'recruiter', tenantId: 'B' },
+  ];
 
     for (const seed of seeds) {
       const exists = await this.userModel.findOne({ username: seed.username });
@@ -21,6 +22,7 @@ export class UsersService implements OnModuleInit {
           username: seed.username,
           passwordHash: await bcrypt.hash(seed.password, 10), // chỉ lưu bản băm
           role: seed.role,
+          tenantId: seed.tenantId,
         });
       }
     }
