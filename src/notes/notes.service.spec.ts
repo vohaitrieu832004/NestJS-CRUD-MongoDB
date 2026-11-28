@@ -12,6 +12,8 @@ const mockModel: any = {
   findById: vi.fn(),
   findByIdAndUpdate: vi.fn(),
   findByIdAndDelete: vi.fn(),
+  findOne: vi.fn(),            
+  findOneAndDelete: vi.fn(), 
 };
 
 describe('NotesService', () => {
@@ -30,21 +32,31 @@ describe('NotesService', () => {
     service = moduleRef.get(NotesService);
   });
 
+  it('REGRESSION: tenant B không đọc được note của A bằng ID', async () => {
+  const noteOfA = { _id: VALID_ID, tenantId: 'A' };
+  mockModel.findOne = vi.fn().mockImplementation(async (filter: any) =>
+    filter.tenantId === 'A' ? noteOfA : null,
+  );
+  mockModel.findById.mockResolvedValue(noteOfA);
+
+  await expect(service.findById('B', VALID_ID)).rejects.toThrow(NotFoundException);
+});
+
   it('ID sai định dạng → 400', async () => {
-    await expect(service.findById('abc')).rejects.toThrow(BadRequestException);
+    await expect(service.findById('A', 'abc')).rejects.toThrow(BadRequestException);
   });
 
   it('không có dữ liệu → 404', async () => {
-    mockModel.findById.mockResolvedValue(null);
-    await expect(service.findById(VALID_ID)).rejects.toThrow(NotFoundException);
+    mockModel.findOne.mockResolvedValue(null);
+    await expect(service.findById('A', VALID_ID)).rejects.toThrow(NotFoundException);
   });
 
   it('PATCH rỗng → 400', async () => {
-    await expect(service.update(VALID_ID, {})).rejects.toThrow(BadRequestException);
+    await expect(service.update('A', VALID_ID, {})).rejects.toThrow(BadRequestException);
   });
 
   it('xóa note không tồn tại → 404', async () => {
-    mockModel.findByIdAndDelete.mockResolvedValue(null);
-    await expect(service.delete(VALID_ID)).rejects.toThrow(NotFoundException);
+    mockModel.findOneAndDelete.mockResolvedValue(null);
+    await expect(service.delete('A', VALID_ID)).rejects.toThrow(NotFoundException);
   });
 });
