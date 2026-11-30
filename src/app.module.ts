@@ -10,6 +10,8 @@ import { AuthModule } from './auth/auth.module.js';
 import { validateEnv } from './config/validate-env.js';
 import { APP_FILTER } from '@nestjs/core';
 import { LoggingExceptionFilter } from './common/logging-exception.filter.js';
+import { CandidatesModule } from './candidates/candidates.module.js';
+import { HealthController } from './health.controller.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -28,8 +30,11 @@ import { LoggingExceptionFilter } from './common/logging-exception.filter.js';
     NotesModule,
     UsersModule,
     AuthModule,
+    CandidatesModule,
   ],
-  controllers: [],
+  controllers: [
+    HealthController
+  ],
   providers: [{ provide: APP_FILTER, useClass: LoggingExceptionFilter }],
 })
 export class AppModule {}

@@ -13,6 +13,7 @@ export class UsersService implements OnModuleInit {
     { username: 'recruiter1', password: 'Recruiter@123', role: 'recruiter', tenantId: 'A' },
     { username: 'viewer1', password: 'Viewer@123', role: 'viewer', tenantId: 'A' },
     { username: 'recruiter2', password: 'Recruiter@123', role: 'recruiter', tenantId: 'B' },
+    { username: 'viewer2', password: 'Viewer@123', role: 'viewer', tenantId: 'B' },
   ];
 
     for (const seed of seeds) {
