@@ -1,0 +1,11 @@
+$kind: collection
+variables:
+  - key: json_web_token_14po
+    secret: true
+    disabled: false
+  - key: json_web_token_0mx9
+    secret: true
+    disabled: false
+  - key: json_web_token_1bai
+    secret: true
+    disabled: false

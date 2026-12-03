@@ -1,0 +1,10 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates
+description: GET candidates Token Recruiter1
+url: http://localhost:3000/api/candidates
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_14po}}"
+order: 14000

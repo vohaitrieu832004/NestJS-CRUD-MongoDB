@@ -1,0 +1,12 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates
+description: GET candidates, Limit 51
+url: http://localhost:3000/api/candidates?limit=51
+method: GET
+queryParams:
+  limit: "51"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_14po}}"
+order: 18000

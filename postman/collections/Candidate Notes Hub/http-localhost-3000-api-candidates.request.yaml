@@ -1,0 +1,8 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates
+description: GET candidate Không có Token
+url: http://localhost:3000/api/candidates
+method: GET
+auth:
+  type: bearer
+order: 8000

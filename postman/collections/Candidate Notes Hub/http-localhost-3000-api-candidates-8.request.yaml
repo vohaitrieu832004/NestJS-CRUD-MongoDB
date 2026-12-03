@@ -1,0 +1,12 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates
+description: GET candidates ,Token Recuiter1 ,Page 1
+url: http://localhost:3000/api/candidates?page=1
+method: GET
+queryParams:
+  page: "1"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_14po}}"
+order: 16000

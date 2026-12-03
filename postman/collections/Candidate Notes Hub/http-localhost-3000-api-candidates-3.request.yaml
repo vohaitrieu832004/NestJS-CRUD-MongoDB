@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates
+description: POST candidates với token Viewer
+url: http://localhost:3000/api/candidates
+method: POST
+body:
+  type: json
+  content: '{"fullName":"Nguyễn Văn A","email":"a@x.com"}'
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0mx9}}"
+order: 11000

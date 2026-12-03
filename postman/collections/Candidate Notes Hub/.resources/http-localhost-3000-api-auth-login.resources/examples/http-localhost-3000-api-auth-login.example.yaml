@@ -1,0 +1,38 @@
+$kind: http-example
+name: http://localhost:3000/api/auth/login
+request:
+  url: http://localhost:3000/api/auth/login
+  method: POST
+  body:
+    type: json
+    content: "{\r
+
+      \    \"username\": \"recruiter1\",\r
+
+      \    \"password\": \"Recruiter@123\",\r
+
+      \    \"role\":\"recruiter\"\r
+
+      }"
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    X-Powered-By: Express
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "85"
+    ETag: W/"55-o1EJfqPrWZqjtn6xeQwPRO6hwIM"
+    Date: Thu, 03 Dec 2026 04:01:51 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "message": [
+          "property role should not exist"
+        ],
+        "error": "Bad Request",
+        "statusCode": 400
+      }
+order: 1000
