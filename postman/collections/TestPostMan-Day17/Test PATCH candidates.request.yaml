@@ -1,0 +1,16 @@
+$kind: http-request
+description: Body Status ko tồn tại trong DTO
+url: http://localhost:3000/api/candidates/6b10ebfebe01dbaf449c0a27
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"status\":\"hired\"     \r
+
+    }\r\n"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1613}}"
+order: 8000

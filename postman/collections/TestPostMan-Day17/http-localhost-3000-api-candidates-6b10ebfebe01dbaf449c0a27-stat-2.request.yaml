@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates/6b10ebfebe01dbaf449c0a27/status
+description: PATCH Status , từ Interviewing -> Hired
+url: http://localhost:3000/api/candidates/6b10ebfebe01dbaf449c0a27/status
+method: PATCH
+body:
+  type: json
+  content: '{"status":"hired"}'
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1613}}"
+order: 11000

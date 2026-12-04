@@ -1,0 +1,17 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates/6b10ebfebe01dbaf449c0a27
+description: PATCH candidates , Body FullName string
+url: http://localhost:3000/api/candidates/6b10ebfebe01dbaf449c0a27
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"fullName\": \"Nguyễn Tuấn Anh\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1613}}"
+order: 6000
