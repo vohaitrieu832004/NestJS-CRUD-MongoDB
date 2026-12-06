@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates/6b10ee52be01dbaf449c0a28/notes
+description: Create Note , Token Rercuiter2
+url: http://localhost:3000/api/candidates/6b10ee52be01dbaf449c0a28/notes
+method: POST
+body:
+  type: json
+  content: '{"content":"note B"}'
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0utf}}"
+order: 4000

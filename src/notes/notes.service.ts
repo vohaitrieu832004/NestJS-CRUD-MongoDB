@@ -3,70 +3,49 @@ import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId } from 'mongoose';
 import type { Model } from 'mongoose';
 import { Note } from './entities/note.schema.js';
+import { CandidatesService } from '../candidates/candidates.service.js';
 import type { CreateNoteDto } from './dto/create-note.dto.js';
 import type { UpdateNoteDto } from './dto/update-note.dto.js';
-import type { QueryNoteDto } from './dto/query-note.dto.js';
 
 @Injectable()
 export class NotesService {
-  constructor(@InjectModel(Note.name) private noteModel: Model<Note>) {}
+  constructor(
+    @InjectModel(Note.name) private noteModel: Model<Note>,
+    private candidates: CandidatesService,
+  ) {}
 
-  private checkId(id: string): void {
-    if (!isValidObjectId(id)) {
-      throw new BadRequestException(`ID không hợp lệ: ${id}`);
-    }
+  private checkId(id: string) {
+    if (!isValidObjectId(id)) throw new BadRequestException(`ID không hợp lệ: ${id}`);
   }
 
-  // MỘT cách scope dùng chung cho list/detail/update/delete
-  private scope(tenantId: string, extra: Record<string, unknown> = {}) {
-    return { tenantId, ...extra };
-  }
-
-  async findAll(tenantId: string, query: QueryNoteDto) {
-    const { page, limit, candidateId } = query;
-    const filter = this.scope(tenantId, candidateId !== undefined ? { candidateId } : {});
-
+  async findByCandidate(tenantId: string, candidateId: string, q: { page: number; limit: number }) {
+    await this.candidates.findById(tenantId, candidateId); // 404 nếu ngoài tenant
+    const filter = { tenantId, candidateId };
     const [items, total] = await Promise.all([
-      this.noteModel.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
+      this.noteModel.find(filter).sort({ createdAt: -1, _id: -1 })
+        .skip((q.page - 1) * q.limit).limit(q.limit),
       this.noteModel.countDocuments(filter),
     ]);
-    return { items, total, page, limit };
+    return { items, total, page: q.page, limit: q.limit };
   }
 
-  async findById(tenantId: string, id: string) {
+  async create(tenantId: string, authorId: string, candidateId: string, dto: CreateNoteDto) {
+    await this.candidates.findById(tenantId, candidateId);
+    return this.noteModel.create({ content: dto.content, candidateId, tenantId, authorId });
+  }
+
+  async update(tenantId: string, id: string, dto: UpdateNoteDto) {
     this.checkId(id);
-    const note = await this.noteModel.findOne(this.scope(tenantId, { _id: id }));
-    if (!note) throw new NotFoundException(`Không tìm thấy note với id ${id}`);
-    return note;
-  }
-
-  create(tenantId: string, data: CreateNoteDto) {
-    // tenantId lấy từ token, ghi đè mọi thứ khác
-    return this.noteModel.create({ ...data, tenantId });
-  }
-
-  async update(tenantId: string, id: string, data: UpdateNoteDto) {
-    this.checkId(id);
-
-    const changes: Partial<CreateNoteDto> = {};
-    if (data.candidateId !== undefined) changes.candidateId = data.candidateId;
-    if (data.content !== undefined) changes.content = data.content;
-    if (Object.keys(changes).length === 0) {
-      throw new BadRequestException('Cần gửi ít nhất candidateId hoặc content');
-    }
-
+    if (dto.content === undefined) throw new BadRequestException('Cần gửi content');
     const note = await this.noteModel.findOneAndUpdate(
-      this.scope(tenantId, { _id: id }),
-      changes,
-      { new: true, runValidators: true },
-    );
-    if (!note) throw new NotFoundException(`Không tìm thấy note với id ${id}`);
+      { tenantId, _id: id }, { content: dto.content }, { new: true, runValidators: true });
+    if (!note) throw new NotFoundException(`Không tìm thấy note ${id}`);
     return note;
   }
 
   async delete(tenantId: string, id: string): Promise<void> {
     this.checkId(id);
-    const note = await this.noteModel.findOneAndDelete(this.scope(tenantId, { _id: id }));
-    if (!note) throw new NotFoundException(`Không tìm thấy note với id ${id}`);
+    const note = await this.noteModel.findOneAndDelete({ tenantId, _id: id });
+    if (!note) throw new NotFoundException(`Không tìm thấy note ${id}`);
   }
 }

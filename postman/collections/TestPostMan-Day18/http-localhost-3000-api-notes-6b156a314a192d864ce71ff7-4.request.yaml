@@ -1,0 +1,10 @@
+$kind: http-request
+name: http://localhost:3000/api/notes/6b156a314a192d864ce71ff7
+description: DELETE note A, Token Recuiter2
+url: http://localhost:3000/api/notes/6b156a314a192d864ce71ff7
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0utf}}"
+order: 13000

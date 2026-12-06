@@ -1,53 +1,44 @@
 import {
-  Controller, Get, Param, Post, Body, Patch, Delete,
-  HttpCode, HttpStatus, Query, UseGuards, UseInterceptors,
+  Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { NotesService } from './notes.service.js';
 import { CreateNoteDto } from './dto/create-note.dto.js';
 import { UpdateNoteDto } from './dto/update-note.dto.js';
-import { QueryNoteDto } from './dto/query-note.dto.js';
+import { QueryCandidateDto } from '../candidates/dto/query-candidate.dto.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { TenantId } from '../auth/tenant-id.decorator.js';
-import { LifecycleLogInterceptor } from '../common/lifecycle-log.interceptor.js';
+import { UserId } from '../auth/user-id.decorator.js';
 
-@ApiTags('notes')
-@ApiBearerAuth()
-@UseInterceptors(LifecycleLogInterceptor)
-@Controller('notes')
+@Controller()
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('recruiter', 'viewer')
 export class NotesController {
-  constructor(private notesService: NotesService) {}
+  constructor(private service: NotesService) {}
 
-  @Get()
-  findAll(@TenantId() tenantId: string, @Query() query: QueryNoteDto) {
-    return this.notesService.findAll(tenantId, query);
+  @Get('candidates/:candidateId/notes')
+  list(@TenantId() t: string, @Param('candidateId') cid: string, @Query() q: QueryCandidateDto) {
+    return this.service.findByCandidate(t, cid, q);
   }
 
-  @Get(':id')
-  findById(@TenantId() tenantId: string, @Param('id') id: string) {
-    return this.notesService.findById(tenantId, id);
-  }
-
-  @Post()
+  @Post('candidates/:candidateId/notes')
   @Roles('recruiter')
-  create(@TenantId() tenantId: string, @Body() dto: CreateNoteDto) {
-    return this.notesService.create(tenantId, dto);
+  create(@TenantId() t: string, @UserId() u: string, @Param('candidateId') cid: string,
+         @Body() dto: CreateNoteDto) {
+    return this.service.create(t, u, cid, dto);
   }
 
-  @Patch(':id')
+  @Patch('notes/:id')
   @Roles('recruiter')
-  update(@TenantId() tenantId: string, @Param('id') id: string, @Body() dto: UpdateNoteDto) {
-    return this.notesService.update(tenantId, id, dto);
+  update(@TenantId() t: string, @Param('id') id: string, @Body() dto: UpdateNoteDto) {
+    return this.service.update(t, id, dto);
   }
 
-  @Delete(':id')
+  @Delete('notes/:id')
+  @Roles('recruiter')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles('recruiter')
-  delete(@TenantId() tenantId: string, @Param('id') id: string) {
-    return this.notesService.delete(tenantId, id);
+  delete(@TenantId() t: string, @Param('id') id: string) {
+    return this.service.delete(t, id);
   }
 }

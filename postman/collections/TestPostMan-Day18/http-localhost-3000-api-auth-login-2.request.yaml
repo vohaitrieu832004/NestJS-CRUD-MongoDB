@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost:3000/api/auth/login
+description: "Login Viewer1\r\n"
+url: http://localhost:3000/api/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"viewer1\",\r
+
+    \    \"password\": \"Viewer@123\"\r
+
+    }"
+order: 8000

@@ -4,59 +4,67 @@ import { Test } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 import { NotesService } from './notes.service.js';
 import { Note } from './entities/note.schema.js';
+import { CandidatesService } from '../candidates/candidates.service.js';
 
-const VALID_ID = '64b7f0f0f0f0f0f0f0f0f0f0';
+const CAND = '64b7f0f0f0f0f0f0f0f0f0f1';
+const NOTE = '64b7f0f0f0f0f0f0f0f0f0f2';
 
-// Model giả, không đụng MongoDB
 const mockModel: any = {
-  findById: vi.fn(),
-  findByIdAndUpdate: vi.fn(),
-  findByIdAndDelete: vi.fn(),
-  findOne: vi.fn(),            
-  findOneAndDelete: vi.fn(), 
+  find: vi.fn(), countDocuments: vi.fn(), create: vi.fn(),
+  findOneAndUpdate: vi.fn(), findOneAndDelete: vi.fn(),
 };
+const mockCandidates: any = { findById: vi.fn() };
 
 describe('NotesService', () => {
   let service: NotesService;
 
   beforeEach(async () => {
-    vi.resetAllMocks(); // mỗi test bắt đầu sạch
-
-    const moduleRef = await Test.createTestingModule({
+    vi.resetAllMocks();
+    const ref = await Test.createTestingModule({
       providers: [
         NotesService,
         { provide: getModelToken(Note.name), useValue: mockModel },
+        { provide: CandidatesService, useValue: mockCandidates },
       ],
     }).compile();
-
-    service = moduleRef.get(NotesService);
+    service = ref.get(NotesService);
   });
 
-  it('REGRESSION: tenant B không đọc được note của A bằng ID', async () => {
-  const noteOfA = { _id: VALID_ID, tenantId: 'A' };
-  mockModel.findOne = vi.fn().mockImplementation(async (filter: any) =>
-    filter.tenantId === 'A' ? noteOfA : null,
-  );
-  mockModel.findById.mockResolvedValue(noteOfA);
-
-  await expect(service.findById('B', VALID_ID)).rejects.toThrow(NotFoundException);
-});
-
-  it('ID sai định dạng → 400', async () => {
-    await expect(service.findById('A', 'abc')).rejects.toThrow(BadRequestException);
+  it('tạo note cho candidate ngoài tenant → 404, không lưu', async () => {
+    mockCandidates.findById.mockRejectedValue(new NotFoundException());
+    await expect(service.create('B', 'user1', CAND, { content: 'x' }))
+      .rejects.toThrow(NotFoundException);
+    expect(mockModel.create).not.toHaveBeenCalled();
   });
 
-  it('không có dữ liệu → 404', async () => {
-    mockModel.findOne.mockResolvedValue(null);
-    await expect(service.findById('A', VALID_ID)).rejects.toThrow(NotFoundException);
+  it('tạo note: tenantId và authorId lấy từ tham số xác thực', async () => {
+    mockCandidates.findById.mockResolvedValue({ _id: CAND });
+    mockModel.create.mockImplementation(async (d: any) => d);
+    const note = await service.create('A', 'user1', CAND, { content: 'ok' });
+    expect(note).toMatchObject({ tenantId: 'A', authorId: 'user1', content: 'ok' });
   });
 
-  it('PATCH rỗng → 400', async () => {
-    await expect(service.update('A', VALID_ID, {})).rejects.toThrow(BadRequestException);
+  it('list note của candidate ngoài tenant → 404', async () => {
+    mockCandidates.findById.mockRejectedValue(new NotFoundException());
+    await expect(service.findByCandidate('B', CAND, { page: 1, limit: 10 }))
+      .rejects.toThrow(NotFoundException);
   });
 
-  it('xóa note không tồn tại → 404', async () => {
+  it('update ID sai → 400', async () => {
+    await expect(service.update('A', 'abc', { content: 'x' })).rejects.toThrow(BadRequestException);
+  });
+
+  it('update note ngoài tenant → 404', async () => {
+    mockModel.findOneAndUpdate.mockResolvedValue(null);
+    await expect(service.update('B', NOTE, { content: 'x' })).rejects.toThrow(NotFoundException);
+  });
+
+  it('update body rỗng → 400', async () => {
+    await expect(service.update('A', NOTE, {})).rejects.toThrow(BadRequestException);
+  });
+
+  it('delete note ngoài tenant → 404', async () => {
     mockModel.findOneAndDelete.mockResolvedValue(null);
-    await expect(service.delete('A', VALID_ID)).rejects.toThrow(NotFoundException);
+    await expect(service.delete('B', NOTE)).rejects.toThrow(NotFoundException);
   });
 });

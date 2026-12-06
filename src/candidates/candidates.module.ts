@@ -8,5 +8,6 @@ import { Candidate, CandidateSchema } from './entities/candidate.schema.js';
   imports: [MongooseModule.forFeature([{ name: Candidate.name, schema: CandidateSchema }])],
   controllers: [CandidatesController],
   providers: [CandidatesService],
+  exports: [CandidatesService], 
 })
 export class CandidatesModule {}

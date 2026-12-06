@@ -1,0 +1,17 @@
+$kind: http-request
+name: http://localhost:3000/api/notes/6b156a314a192d864ce71ff7
+description: "PATCH note A, Token R1 "
+url: http://localhost:3000/api/notes/6b156a314a192d864ce71ff7
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"content\": \"note A update Patch\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0z2g}}"
+order: 9000
