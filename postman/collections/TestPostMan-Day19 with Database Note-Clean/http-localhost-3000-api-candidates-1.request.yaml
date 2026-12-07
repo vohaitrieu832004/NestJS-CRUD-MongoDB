@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:3000/api/candidates
+description: POST candidates, Token R2
+url: http://localhost:3000/api/candidates
+method: POST
+body:
+  type: json
+  content: '{ "fullName": "Trần Văn A", "email": "a@x.com" }'
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_17ay}}"
+order: 7000

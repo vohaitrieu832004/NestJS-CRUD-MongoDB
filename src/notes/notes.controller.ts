@@ -10,7 +10,10 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { TenantId } from '../auth/tenant-id.decorator.js';
 import { UserId } from '../auth/user-id.decorator.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('notes')
+@ApiBearerAuth()
 @Controller()
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('recruiter', 'viewer')
